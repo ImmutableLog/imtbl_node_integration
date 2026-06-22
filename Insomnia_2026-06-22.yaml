@@ -1,0 +1,203 @@
+type: collection.insomnia.rest/5.0
+name: IMTBL Node Demo
+meta:
+  id: wrk_5e5be04f58134180bfa0b10df5cba781
+  created: 1782146544471
+  modified: 1782146544471
+collection:
+  - name: Products API
+    meta:
+      id: fld_products0969d728179c4d608b33324d21dd
+      created: 1782146560826
+      modified: 1782146560826
+      sortKey: -1782146560826
+    children:
+      - url: "{{ _.URL }}/"
+        name: Info
+        meta:
+          id: req_info0001
+          created: 1782146601000
+          modified: 1782146601000
+          isPrivate: false
+          sortKey: -1782146601900
+        method: GET
+        headers:
+          - name: User-Agent
+            value: insomnia/11.0.0
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: "{{ _.URL }}/health"
+        name: Health
+        meta:
+          id: req_health001
+          created: 1782146601100
+          modified: 1782146601100
+          isPrivate: false
+          sortKey: -1782146601800
+        method: GET
+        headers:
+          - name: User-Agent
+            value: insomnia/11.0.0
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: "{{ _.URL }}/products"
+        name: List products
+        meta:
+          id: req_list0001
+          created: 1782146601200
+          modified: 1782146601200
+          isPrivate: false
+          sortKey: -1782146601700
+        method: GET
+        headers:
+          - name: User-Agent
+            value: insomnia/11.0.0
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: "{{ _.URL }}/products"
+        name: Create product
+        meta:
+          id: req_create001
+          created: 1782146601300
+          modified: 1782146601300
+          isPrivate: false
+          sortKey: -1782146601600
+        method: POST
+        body:
+          mimeType: application/json
+          text: |-
+            {
+              "name": "Webcam 1080p",
+              "description": "com microfone",
+              "price_cents": 19900,
+              "stock": 8
+            }
+        headers:
+          - name: Content-Type
+            value: application/json
+          - name: X-Actor
+            value: roberto
+          - name: User-Agent
+            value: insomnia/11.0.0
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: "{{ _.URL }}/products/1"
+        name: Get product by id
+        meta:
+          id: req_getone001
+          created: 1782146601400
+          modified: 1782146601400
+          isPrivate: false
+          sortKey: -1782146601500
+        method: GET
+        headers:
+          - name: User-Agent
+            value: insomnia/11.0.0
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: "{{ _.URL }}/products/1"
+        name: Update product (PATCH)
+        meta:
+          id: req_patch0001
+          created: 1782146601500
+          modified: 1782146601500
+          isPrivate: false
+          sortKey: -1782146601400
+        method: PATCH
+        body:
+          mimeType: application/json
+          text: |-
+            {
+              "price_cents": 17900,
+              "stock": 6
+            }
+        headers:
+          - name: Content-Type
+            value: application/json
+          - name: X-Actor
+            value: roberto
+          - name: User-Agent
+            value: insomnia/11.0.0
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: "{{ _.URL }}/products/1"
+        name: Delete product
+        meta:
+          id: req_delete001
+          created: 1782146601600
+          modified: 1782146601600
+          isPrivate: false
+          sortKey: -1782146601300
+        method: DELETE
+        headers:
+          - name: X-Actor
+            value: roberto
+          - name: User-Agent
+            value: insomnia/11.0.0
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+cookieJar:
+  name: Default Jar
+  meta:
+    id: jar_49ec4e1b05c114cc87e9820f38bc92e26ae91119
+    created: 1782146544473
+    modified: 1782146544473
+environments:
+  name: Base Environment
+  meta:
+    id: env_49ec4e1b05c114cc87e9820f38bc92e26ae91119
+    created: 1782146544472
+    modified: 1782146544472
+    isPrivate: false
+  subEnvironments:
+    - name: LOCAL
+      meta:
+        id: env_8e91be6008124f99a44c134494a7a179
+        created: 1782146570422
+        modified: 1782146594600
+        isPrivate: false
+        sortKey: 1782146570422
+      data:
+        URL: http://localhost:3000

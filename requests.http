@@ -1,0 +1,37 @@
+### Coleção de testes (VS Code REST Client / IntelliJ HTTP Client)
+@host = http://localhost:3000
+
+### Info
+GET {{host}}/
+
+### Listar produtos
+GET {{host}}/products
+
+### Criar produto
+POST {{host}}/products
+Content-Type: application/json
+X-Actor: roberto
+
+{
+  "name": "Webcam 1080p",
+  "description": "Com microfone",
+  "price_cents": 19900,
+  "stock": 8
+}
+
+### Buscar por id
+GET {{host}}/products/1
+
+### Atualizar (parcial)
+PATCH {{host}}/products/1
+Content-Type: application/json
+X-Actor: roberto
+
+{
+  "price_cents": 17900,
+  "stock": 6
+}
+
+### Remover
+DELETE {{host}}/products/1
+X-Actor: roberto
