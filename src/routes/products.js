@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { query } from '../db.js';
 import { auditProduct } from '../audit.js';
+import { applyRouteTrail } from '../trail-middleware.js';
 
 export const productsRouter = Router();
 
@@ -52,10 +53,9 @@ productsRouter.get('/:id', async (req, res, next) => {
     const { rows } = await query('SELECT * FROM products WHERE id = $1', [req.params.id]);
     if (rows.length === 0) return res.status(404).json({ error: 'produto não encontrado' });
 
-    // Usa a MESMA trilha do create (product-<id>) para que o log HTTP deste GET
-    // caia na linha do tempo auditável da entidade. O middleware do SDK lê
-    // `req.imtblTrail` para definir o immutable_trail da requisição.
-    req.imtblTrail = `product-${rows[0].id}`;
+    // Trilha da entidade (product-<id>) para o log HTTP. No modo "middleware"
+    // isto é no-op (quem resolve é o trailMiddleware central).
+    applyRouteTrail(req, `product-${rows[0].id}`);
 
     res.json(rows[0]);
   } catch (err) {
@@ -76,9 +76,8 @@ productsRouter.post('/', async (req, res, next) => {
     );
     const product = rows[0];
 
-    // Mesma trilha do evento de domínio, para que o log HTTP deste POST
-    // também caia na linha do tempo da entidade (product-<id>).
-    req.imtblTrail = `product-${product.id}`;
+    // Trilha da entidade para o log HTTP (no-op no modo "middleware").
+    applyRouteTrail(req, `product-${product.id}`);
 
     // Evento de domínio no ledger imutável.
     await auditProduct('product.created', product, { actor: actorOf(req) });
@@ -110,6 +109,8 @@ productsRouter.patch('/:id', async (req, res, next) => {
     if (rows.length === 0) return res.status(404).json({ error: 'produto não encontrado' });
     const product = rows[0];
 
+    applyRouteTrail(req, `product-${product.id}`);
+
     await auditProduct('product.updated', { ...product, changedFields: fields }, {
       actor: actorOf(req),
     });
@@ -128,6 +129,8 @@ productsRouter.delete('/:id', async (req, res, next) => {
     ]);
     if (rows.length === 0) return res.status(404).json({ error: 'produto não encontrado' });
     const product = rows[0];
+
+    applyRouteTrail(req, `product-${product.id}`);
 
     await auditProduct('product.deleted', product, { actor: actorOf(req) });
 

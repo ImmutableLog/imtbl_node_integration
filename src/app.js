@@ -1,5 +1,7 @@
 import express from 'express';
 import { auditMiddleware, auditErrorHandler } from './audit.js';
+import { trailMiddleware } from './trail-middleware.js';
+import { config } from './config.js';
 import { productsRouter } from './routes/products.js';
 
 export function createApp() {
@@ -12,6 +14,10 @@ export function createApp() {
 
   // Auditoria automática de toda requisição → ImmutableLog (produção).
   app.use(auditMiddleware);
+
+  // Modo "middleware": resolve o immutable_trail num único ponto central.
+  // Modo "route" (padrão): os próprios handlers definem a trilha.
+  if (config.trailMode === 'middleware') app.use(trailMiddleware);
 
   app.use('/products', productsRouter);
 

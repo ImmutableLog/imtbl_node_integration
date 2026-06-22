@@ -14,6 +14,7 @@ async function main() {
         ? `🔒 ImmutableLog ATIVO → ${config.imtbl.url} (service: ${config.imtbl.service})`
         : '⚠️  ImmutableLog em modo no-op (defina IMTBL_API_KEY para auditar).',
     );
+    console.log(`🧭 Estratégia de trail: ${config.trailMode} (IMTBL_TRAIL_MODE)`);
   });
 
   // Encerramento gracioso: aguarda entregas pendentes no ledger antes de sair.

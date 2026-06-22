@@ -179,6 +179,76 @@ await audit.sendEvent({
 
 ---
 
+# 🧭 Estratégia de `immutable_trail` (env `IMTBL_TRAIL_MODE`)
+
+A `immutable_trail` agrupa eventos da mesma entidade numa linha do tempo
+auditável (aqui: `product-<id>`). O **log HTTP automático** de cada requisição
+pode receber essa trilha de duas formas, escolhidas por env:
+
+```bash
+IMTBL_TRAIL_MODE=route       # padrão — explícito por rota
+IMTBL_TRAIL_MODE=middleware  # ponto único centralizado
+```
+
+O middleware do SDK lê `req.imtblTrail` ao finalizar a resposta — então
+qualquer um dos dois pontos funciona, basta definir a trilha antes do `finish`.
+Os **eventos de domínio** (`product.created/updated/deleted`) sempre levam a
+trilha via `auditProduct(...)`, independente do modo; a env afeta apenas o log
+HTTP automático.
+
+## Modo `route` (padrão)
+
+Cada handler define a trilha explicitamente, via o helper `applyRouteTrail`
+(que é no-op quando o modo é `middleware`, evitando lógica duplicada):
+
+```js
+// src/routes/products.js
+applyRouteTrail(req, `product-${product.id}`);
+```
+
+✅ Controle fino por rota · ❌ lógica espalhada por vários handlers.
+
+## Modo `middleware` (centralizado, estilo Django)
+
+Um **único** middleware (`src/trail-middleware.js`) resolve a trilha para toda a
+aplicação — equivalente ao `request.imtbl_trail` resolvido no `process_request`
+de um middleware Django:
+
+```js
+// src/app.js
+if (config.trailMode === 'middleware') app.use(trailMiddleware);
+```
+
+Como funciona:
+
+- **Recurso com id na URL** (`GET /:id`, `PATCH`, `DELETE`): a trilha é derivada
+  do path — `/products/123` → `product-123`.
+- **Create (`POST`)**: o id só existe após o insert, então o middleware faz um
+  *wrap* em `res.json` e captura o `id` do corpo da resposta — sem tocar no
+  handler.
+
+✅ Um lugar só para configurar (ideal para apps grandes, muitos recursos) ·
+❌ derivação genérica por convenção de rota.
+
+> O SDK ainda resolve sozinho, como fallback, a trilha vinda do header
+> `X-Imtbl-Trail` e, por último, `user-<username>` — igual ao middleware Django.
+
+## Os dois modos produzem o mesmo resultado
+
+Para o produto `id=12`, ambos geram a mesma linha do tempo:
+
+```
+product.created        | trail= product-12
+http.POST /products    | trail= product-12
+http.GET /products/12  | trail= product-12
+product.updated        | trail= product-12
+http.PATCH /products/12| trail= product-12
+product.deleted        | trail= product-12
+http.DELETE /products/12| trail= product-12
+```
+
+---
+
 # Endpoints
 
 | Método | Rota             | Descrição          | Evento de domínio   |
@@ -245,10 +315,11 @@ para importar no Insomnia (selecione o ambiente **LOCAL**).
 
 ```
 src/
-  config.js              # variáveis de ambiente
+  config.js              # variáveis de ambiente (inclui trailMode)
   db.js                  # pool do Postgres + ensureSchema()
   audit.js               # ⟵ INTEGRAÇÃO: cliente + middleware + auditProduct()
-  app.js                 # montagem do Express (instala o middleware)
+  trail-middleware.js    # ⟵ trilha centralizada (modo middleware) + applyRouteTrail
+  app.js                 # montagem do Express (instala os middlewares)
   server.js              # boot + shutdown gracioso (flush)
   routes/products.js     # CRUD (dispara os eventos de domínio)
   scripts/
@@ -269,3 +340,4 @@ docker-compose.yml       # Postgres local
 | `IMTBL_URL`          | `https://api.immutablelog.com`                       | URL base da API ImmutableLog               |
 | `IMTBL_SERVICE_NAME` | `products-api`                                        | Nome lógico do serviço nos eventos         |
 | `IMTBL_ENV`          | `production`                                          | Ambiente de deploy reportado nos eventos   |
+| `IMTBL_TRAIL_MODE`   | `route` \| `middleware`                               | Estratégia da trilha (ver seção acima)     |
